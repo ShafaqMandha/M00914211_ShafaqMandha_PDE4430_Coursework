@@ -1,0 +1,295 @@
+<?xml version="1.0"?>
+
+<robot name="clawdrown" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Include the other Xacro files -->
+    <xacro:include filename="$(find clawdrown_description)/urdf/inertial_macros.xacro"/>
+    <xacro:include filename="$(find clawdrown_description)/urdf/clawdrown.gazebo.xacro"/>
+
+    <!-- MATERIALS -->
+    <material name="graphite">
+        <color rgba="0.10 0.13 0.17 1.0"/>
+    </material>
+
+    <material name="rubber">
+        <color rgba="0.025 0.03 0.035 1.0"/>
+    </material>
+
+    <material name="light_grey">
+        <color rgba="0.55 0.60 0.64 1.0"/>
+    </material>
+
+    <material name="orange">
+        <color rgba="1.0 0.25 0.025 1.0"/>
+    </material>
+
+    <material name="silver">
+        <color rgba="0.62 0.70 0.75 1.0"/>
+    </material>
+
+    <material name="sensor_blue">
+        <color rgba="0.02 0.32 0.48 1.0"/>
+    </material>
+
+
+    <!-- BASE FOOTPRINT -->
+    <link name="base_footprint"/>
+
+    <!-- MAIN CHASSIS -->
+    <link name="base_link">
+
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/chassis.stl"/>
+            </geometry>
+            <material name="graphite"/>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 0.265" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.4 0.4 0.36"/>
+            </geometry>
+        </collision>
+
+        <xacro:box_inertial
+            mass="8.0"
+            x="0.4"
+            y="0.4"
+            z="0.36"
+            origin_z="0.265"/>
+
+    </link>
+
+    <joint name="base_footprint_joint" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+
+    <!-- FRONT LEFT WHEEL -->
+    <link name="front_left_wheel">
+
+        <visual>
+            <origin xyz="-0.105 -0.1845 -0.065" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/front_left_wheel.stl"/>
+            </geometry>
+            <material name="rubber"/>
+        </visual>
+
+        <xacro:box_inertial
+            mass="0.5"
+            x="0.13"
+            y="0.044"
+            z="0.13"
+            origin_x="0"
+            origin_y="0"
+            origin_z="0"/>
+
+    </link>
+    <joint name="front_left_wheel_joint" type="continuous">
+        <parent link="base_link"/>
+        <child link="front_left_wheel"/>
+        <origin xyz="0.105 0.1845 0.065" rpy="0 0 0"/>
+        <axis xyz="0 1 0"/>
+   </joint>
+
+    <!-- FRONT RIGHT WHEEL -->
+    <link name="front_right_wheel">
+
+        <visual>
+            <origin xyz="-0.105 0.1845 -0.065" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/front_right_wheel.stl"/>
+            </geometry>
+            <material name="rubber"/>
+        </visual>
+
+        <xacro:box_inertial
+            mass="0.5"
+            x="0.13"
+            y="0.044"
+            z="0.13"
+            origin_x="0"
+            origin_y="0"
+            origin_z="0"/>
+
+    </link>
+
+   <joint name="front_right_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="front_right_wheel"/>
+      <origin xyz="0.105 -0.1845 0.065" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+   </joint>
+   
+    <!-- REAR LEFT WHEEL -->
+    <link name="rear_left_wheel">
+
+        <visual>
+            <origin xyz="0.105 -0.1845 -0.065" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/rear_left_wheel.stl"/>
+            </geometry>
+            <material name="rubber"/>
+        </visual>
+
+        <xacro:box_inertial
+            mass="0.5"
+            x="0.13"
+            y="0.044"
+            z="0.13"
+            origin_x="0"
+            origin_y="0"
+            origin_z="0"/>
+
+    </link>
+
+    <joint name="rear_left_wheel_joint" type="continuous">
+       <parent link="base_link"/>
+       <child link="rear_left_wheel"/>
+       <origin xyz="-0.105 0.1845 0.065" rpy="0 0 0"/>
+       <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- REAR RIGHT WHEEL -->
+    <link name="rear_right_wheel">
+
+        <visual>
+            <origin xyz="0.105 0.1845 -0.065" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/rear_right_wheel.stl"/>
+            </geometry>
+            <material name="rubber"/>
+        </visual>
+
+        <xacro:box_inertial
+            mass="0.5"
+            x="0.13"
+            y="0.044"
+            z="0.13"
+            origin_x="0"
+            origin_y="0"
+            origin_z="0"/>
+
+    </link>
+
+    <joint name="rear_right_wheel_joint" type="continuous">
+       <parent link="base_link"/>
+       <child link="rear_right_wheel"/>
+       <origin xyz="-0.105 -0.1845 0.065" rpy="0 0 0"/>
+       <axis xyz="0 1 0"/>
+    </joint>
+
+    <!-- LIDAR -->
+    <link name="lidar_link">
+
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/lidar.stl"/>
+            </geometry>
+            <material name="sensor_blue"/>
+        </visual>
+
+        <collision>
+            <origin xyz="-0.045 0 0.48175" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.09 0.09 0.0365"/>
+            </geometry>
+        </collision>
+
+        <xacro:box_inertial
+            mass="0.15"
+            x="0.09"
+            y="0.09"
+            z="0.0365"
+            origin_x="-0.045"
+            origin_y="0"
+            origin_z="0.48175"/>
+
+    </link>
+
+    <joint name="lidar_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="lidar_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+
+    <!-- RIGHT GRIPPER -->
+    <link name="right_gripper_link">
+
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/right_gripper.STL"/>
+            </geometry>
+            <material name="silver"/>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/right_gripper.STL"/>
+            </geometry>
+        </collision>
+
+        <xacro:box_inertial
+            mass="0.2"
+            x="0.1"
+            y="0.1"
+            z="0.1"/>
+
+    </link>
+
+    <joint name="right_gripper_joint" type="revolute">
+        <parent link="base_link"/>
+        <child link="right_gripper_link"/>
+        <origin xyz="0.2016 -0.0517 0.414" rpy="-1.5708 0 3.21222"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-0.78" upper="0.61" effort="20" velocity="1"/>
+        <dynamics damping="0.01"/>
+    </joint>				
+
+    <!-- LEFT GRIPPER -->
+    <link name="left_gripper_link">
+
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/left_gripper.STL"/>
+            </geometry>
+            <material name="silver"/>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://clawdrown_description/meshes/left_gripper.STL"/>
+            </geometry>
+        </collision>
+
+        <xacro:box_inertial
+            mass="0.2"
+            x="0.1"
+            y="0.1"
+            z="0.1"/>
+
+    </link>
+
+    <joint name="left_gripper_joint" type="revolute">
+        <parent link="base_link"/>
+        <child link="left_gripper_link"/>
+        <origin xyz="0.2024 0.0283 0.414" rpy="-1.5708 0 3.05996"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-0.78" upper="0.61" effort="20" velocity="1"/>
+        <dynamics damping="0.01"/>
+        <mimic joint="right_gripper_joint" multiplier="-1" offset="0"/>
+    </joint>
+
+
+</robot>
