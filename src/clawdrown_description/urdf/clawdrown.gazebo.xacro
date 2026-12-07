@@ -1,4 +1,3 @@
-
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
     <!-- CHASSIS GAZEBO SETTINGS -->
@@ -78,6 +77,20 @@
 
         </sensor>
 
+    </gazebo>
+
+
+    <!-- GAZEBO ROS 2 CONTROL PLUGIN -->
+    <gazebo>
+        <plugin
+            filename="libgz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+
+            <parameters>
+                $(find clawdrown_control)/config/controllers.yaml
+            </parameters>
+
+        </plugin>
     </gazebo>
 
 </robot>
