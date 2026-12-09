@@ -28,13 +28,3 @@ Clawdrown Mobile Robot
 ## Overall Result
 
 11 of 11 controller tests are reported as passed.
-
-The CT-03, CT-04 and CT-05 results were additionally confirmed by the user following physical movement testing.
-
-## Evidence Notes
-
-Some test results were recorded during earlier terminal sessions. The original raw terminal transcripts are not available for every test. The evidence directory is intended to hold fresh terminal captures and screenshots where available.
-
-## Separate Milestone
-
-Keyboard teleoperation is a separate milestone and is not included in the CT-01 to CT-11 controller test count.
