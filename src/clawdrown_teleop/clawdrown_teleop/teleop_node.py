@@ -24,8 +24,8 @@ Q : Increase speed by 10%
 Z : Decrease speed by 10%
 
 1 : Reset gripper
-2 : Open gripper
-3 : Close gripper
+2 : Close gripper
+3 : Open gripper
 
 CTRL+C : Exit
 =============================================
@@ -96,10 +96,10 @@ class ClawdrownTeleop(Node):
             print('Gripper: neutral')
         elif key == '2':
             self.gripper(self.open_position)
-            print('Gripper: open preset')
+            print('Gripper: close')
         elif key == '3':
             self.gripper(self.close_position)
-            print('Gripper: close preset')
+            print('Gripper: open')
 
     def shutdown(self):
         self.drive()
