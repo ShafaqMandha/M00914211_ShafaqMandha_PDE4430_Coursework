@@ -89,6 +89,14 @@
             origin_y="0"
             origin_z="0"/>
 
+    
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.065" length="0.044"/>
+            </geometry>
+        </collision>
+
     </link>
     <joint name="front_left_wheel_joint" type="continuous">
         <parent link="base_link"/>
@@ -116,6 +124,14 @@
             origin_x="0"
             origin_y="0"
             origin_z="0"/>
+
+    
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.065" length="0.044"/>
+            </geometry>
+        </collision>
 
     </link>
 
@@ -146,6 +162,14 @@
             origin_y="0"
             origin_z="0"/>
 
+    
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.065" length="0.044"/>
+            </geometry>
+        </collision>
+
     </link>
 
     <joint name="rear_left_wheel_joint" type="continuous">
@@ -174,6 +198,14 @@
             origin_x="0"
             origin_y="0"
             origin_z="0"/>
+
+    
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.065" length="0.044"/>
+            </geometry>
+        </collision>
 
     </link>
 
