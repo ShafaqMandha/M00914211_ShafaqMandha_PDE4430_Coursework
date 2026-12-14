@@ -227,12 +227,6 @@
             <material name="sensor_blue"/>
         </visual>
 
-        <collision>
-            <origin xyz="-0.045 0 0.48175" rpy="0 0 0"/>
-            <geometry>
-                <box size="0.09 0.09 0.0365"/>
-            </geometry>
-        </collision>
 
         <xacro:box_inertial
             mass="0.15"
@@ -251,6 +245,22 @@
         <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
 
+<!-- Separate frame for the Gazebo LiDAR sensor -->
+<link name="lidar_sensor_link">
+    <inertial>
+        <mass value="0.001"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.000001" ixy="0" ixz="0"
+                 iyy="0.000001" iyz="0"
+                 izz="0.000001"/>
+    </inertial>
+</link>
+
+<joint name="lidar_sensor_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_sensor_link"/>
+    <origin xyz="-0.045 0 0.46" rpy="0 0 0"/>
+</joint>
 
     <!-- RIGHT GRIPPER -->
     <link name="right_gripper_link">

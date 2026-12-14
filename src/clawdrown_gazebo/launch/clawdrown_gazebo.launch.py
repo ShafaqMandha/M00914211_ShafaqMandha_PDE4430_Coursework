@@ -1,8 +1,12 @@
-
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    RegisterEventHandler
+)
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, PathJoinSubstitution
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -10,6 +14,13 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
+
+    render_engine_arg = DeclareLaunchArgument(
+        'render_engine', default_value='ogre'
+    )
+    spawn_objects_arg = DeclareLaunchArgument(
+        'spawn_objects', default_value='true'
+    )
 
     # Include the professor's assessment world
     world = IncludeLaunchDescription(
@@ -19,7 +30,11 @@ def generate_launch_description():
                 'launch',
                 'assessment_bay.launch.py'
             ])
-        )
+        ),
+        launch_arguments={
+            'render_engine': LaunchConfiguration('render_engine'),
+            'spawn_objects': LaunchConfiguration('spawn_objects')
+        }.items()
     )
 
     # Locate Clawdrown's Xacro file
@@ -56,21 +71,46 @@ def generate_launch_description():
             '-y', '-2.6',
             '-z', '0.05',
             '-Y', '1.5708'
-        ]
+        ],
+        output='screen'
     )
 
-    # Bridge the Gazebo simulation clock to ROS 2
+    # Start controllers after the robot spawn process exits
+    controllers = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare('clawdrown_control'),
+                'launch',
+                'controllers.launch.py'
+            ])
+        )
+    )
+
+    controller_event = RegisterEventHandler(
+        OnProcessExit(
+            target_action=spawn,
+            on_exit=[controllers]
+        )
+    )
+
+    # Bridge simulation clock and LiDAR
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=[
-            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'
-        ]
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            '/clawdrown/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'
+        ],
+        output='screen'
     )
 
     return LaunchDescription([
+        render_engine_arg,
+        spawn_objects_arg,
         world,
         rsp,
-        spawn,
-        bridge
+        bridge,
+        controller_event,
+        spawn
     ])
+

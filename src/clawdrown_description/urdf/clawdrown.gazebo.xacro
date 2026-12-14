@@ -45,17 +45,22 @@
         <mu2>0.5</mu2>
     </gazebo>
 
+
     <!-- LIDAR SENSOR - GAZEBO HARMONIC -->
-    <gazebo reference="lidar_link">
+    <gazebo reference="lidar_sensor_link">
 
         <sensor name="clawdrown_lidar" type="gpu_lidar">
 
+            <!-- Position sensor at the physical LiDAR mounting location -->
             <pose>0 0 0 0 0 0</pose>
 
             <topic>/clawdrown/scan</topic>
 
-            <visualize>true</visualize>
+            <!-- Match the ROS 2 TF frame -->
+            <gz_frame_id>lidar_sensor_link</gz_frame_id>
 
+            <always_on>true</always_on>
+            <visualize>true</visualize>
             <update_rate>10</update_rate>
 
             <lidar>
@@ -66,6 +71,12 @@
                         <min_angle>-3.14159</min_angle>
                         <max_angle>3.14159</max_angle>
                     </horizontal>
+                    <vertical>
+                        <samples>1</samples>
+                        <resolution>1</resolution>
+                        <min_angle>0</min_angle>
+                        <max_angle>0</max_angle>
+                    </vertical>
                 </scan>
 
                 <range>
@@ -78,7 +89,6 @@
         </sensor>
 
     </gazebo>
-
 
     <!-- GAZEBO ROS 2 CONTROL PLUGIN -->
     <gazebo>

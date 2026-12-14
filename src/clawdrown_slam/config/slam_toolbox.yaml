@@ -1,0 +1,42 @@
+
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+
+    # Coordinate frames
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_footprint
+
+    # LiDAR
+    scan_topic: /clawdrown/scan
+
+    # Mapping
+    mode: mapping
+    resolution: 0.05
+    map_update_interval: 2.0
+    max_laser_range: 12.0
+    minimum_time_interval: 0.5
+    minimum_travel_distance: 0.15
+    minimum_travel_heading: 0.15
+    throttle_scans: 1
+
+    # Transform settings
+    transform_publish_period: 0.02
+    transform_timeout: 0.2
+    tf_buffer_duration: 30.0
+    restamp_tf: false
+
+    # Scan matching and loop closure
+    use_scan_matching: true
+    use_scan_barycenter: true
+    do_loop_closing: true
+    loop_search_maximum_distance: 3.0
+
+    # Solver
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
