@@ -126,7 +126,7 @@ controller_server:
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
       RotateToGoal.lookahead_time: -1.0
-    enable_stamped_cmd_vel: true
+    enable_stamped_cmd_vel: false
     use_sim_time: true
     progress_checker_plugin: progress_checker
 local_costmap:
@@ -332,7 +332,7 @@ collision_monitor:
     base_frame_id: base_footprint
     odom_frame_id: odom
     cmd_vel_in_topic: cmd_vel_smoothed
-    cmd_vel_out_topic: /diff_drive_controller/cmd_vel
+    cmd_vel_out_topic: /cmd_vel_relay_input
     state_topic: collision_monitor_state
     transform_tolerance: 0.2
     source_timeout: 1.0

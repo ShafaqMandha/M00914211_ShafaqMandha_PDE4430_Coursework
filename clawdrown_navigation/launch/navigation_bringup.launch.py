@@ -3,6 +3,7 @@ from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -46,7 +47,16 @@ def generate_launch_description():
         }.items()
     )
 
+    relay = Node(
+        package='clawdrown_navigation',
+        executable='cmd_vel_relay.py',
+        name='cmd_vel_relay',
+        output='screen',
+        parameters=[{'use_sim_time': True}]
+    )
+
     return LaunchDescription([
         localization,
         navigation,
+        relay,
     ])
