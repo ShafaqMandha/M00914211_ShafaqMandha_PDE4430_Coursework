@@ -259,7 +259,7 @@
 <joint name="lidar_sensor_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_sensor_link"/>
-    <origin xyz="-0.045 0 0.46" rpy="0 0 0"/>
+    <origin xyz="-0.045 0 0.56" rpy="0 0 0"/>
 </joint>
 
     <!-- RIGHT GRIPPER -->

@@ -16,7 +16,7 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
 
     render_engine_arg = DeclareLaunchArgument(
-        'render_engine', default_value='ogre'
+        'render_engine', default_value='ogre2'
     )
     spawn_objects_arg = DeclareLaunchArgument(
         'spawn_objects', default_value='true'
