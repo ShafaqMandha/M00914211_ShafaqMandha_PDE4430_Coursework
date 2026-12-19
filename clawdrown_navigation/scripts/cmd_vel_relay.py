@@ -11,7 +11,7 @@ class CmdVelRelay(Node):
 
         self.subscription = self.create_subscription(
             Twist,
-            '/cmd_vel_relay_input',
+            '/cmd_vel_smoothed',
             self.cmd_vel_callback,
             10
         )

@@ -3,14 +3,18 @@ project(clawdrown_navigation)
 
 find_package(ament_cmake REQUIRED)
 
+# Install navigation configuration and launch files.
 install(
   DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
-ament_package()
-
+# Install navigation Python executables.
 install(
-  PROGRAMS scripts/cmd_vel_relay.py
+  PROGRAMS
+    scripts/cmd_vel_relay.py
+    scripts/waypoint_commander.py
   DESTINATION lib/${PROJECT_NAME}
 )
+
+ament_package()
