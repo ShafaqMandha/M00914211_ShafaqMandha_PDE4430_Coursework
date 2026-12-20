@@ -585,3 +585,562 @@ SLAM Toolbox, Nav2, RViz2 and OpenCV.
 
 This repository is distributed under the Apache License 2.0.
 See the [LICENSE](LICENSE) file if present in the repository.
+
+
+---
+
+## Project Demonstration
+
+A video demonstration of Clawdrown and its coursework functionality can be added below.
+
+- **Full project demonstration:** Add video link.
+- **Gazebo simulation:** Add video link.
+- **SLAM and autonomous navigation:** Add video link.
+- **RGB-D perception and pick-and-place:** Add video link.
+
+## Project Author and Technical Information
+
+| Field | Details |
+|---|---|
+| Project | Clawdrown |
+| Author | Shafaq Mandha |
+| MISIS | M00914211 |
+| Email | SM3819@live.mdx.ac.uk |
+| University | Middlesex University Dubai |
+| Programme | MSc Robotics |
+| Module | PDE4430 — Mobile Robotics |
+| Lecturer | Dr. Sameer Kishore |
+| ROS distribution | ROS 2 Jazzy Jalisco |
+| Simulator | Gazebo Harmonic |
+| Main languages | Python, XML/Xacro, CMake and YAML |
+| License | Apache-2.0 |
+
+## Detailed Package Documentation
+
+### 1. clawdrown_description
+
+**Purpose:** Defines the robot's physical structure, appearance, joints, sensors and coordinate frames.
+
+**Important files:**
+
+- `urdf/clawdrown.urdf.xacro` — Main robot description.
+- `urdf/clawdrown.gazebo.xacro` — Gazebo-specific configuration.
+- `urdf/inertial_macros.xacro` — Reusable inertial definitions.
+- `meshes/` — Robot visual and collision meshes.
+- `launch/display.launch.py` — Standalone robot visualization.
+- `rviz/clawdrown.rviz` — RViz configuration.
+
+The model includes four wheel joints, two articulated gripper joints, LiDAR frames and an RGB-D camera.
+
+**Standalone usage:**
+
+```bash
+ros2 launch clawdrown_description display.launch.py
+```
+
+### 2. clawdrown_gazebo
+
+**Purpose:** Integrates Clawdrown into Gazebo Harmonic for physics-based simulation.
+
+**Important file:**
+
+- `launch/clawdrown_gazebo.launch.py`
+
+The launch file starts the Gazebo simulation and spawns the robot with its configured simulation integration.
+
+**Standalone usage:**
+
+```bash
+export GZ_SIM_RESOURCE_PATH="$GZ_SIM_RESOURCE_PATH:$(ros2 pkg prefix clawdrown_description)/share"
+
+ros2 launch clawdrown_gazebo clawdrown_gazebo.launch.py render_engine:=ogre2
+```
+
+### 3. clawdrown_control
+
+**Purpose:** Configures the robot's ROS 2 control interfaces and controllers.
+
+**Important files:**
+
+- `config/controllers.yaml`
+- `launch/controllers.launch.py`
+
+**Controllers:**
+
+| Controller | Type | Responsibility |
+|---|---|---|
+| `joint_state_broadcaster` | JointStateBroadcaster | Publishes joint states |
+| `diff_drive_controller` | DiffDriveController | Differential-drive velocity control |
+| `gripper_controller` | ForwardCommandController | Gripper position control |
+
+**Main configuration values:**
+
+| Parameter | Value |
+|---|---:|
+| Wheel radius | 0.065 m |
+| Wheel separation | 0.369 m |
+| Controller update rate | 100 Hz |
+
+**Main interfaces:**
+
+- `/diff_drive_controller/cmd_vel` — `geometry_msgs/msg/TwistStamped`
+- `/diff_drive_controller/odom` — `nav_msgs/msg/Odometry`
+- `/joint_states` — `sensor_msgs/msg/JointState`
+
+The gripper uses a `std_msgs/msg/Float64MultiArray` command interface. Check the active controller configuration for its exact command topic.
+
+Inspect controllers:
+
+```bash
+ros2 control list_controllers
+ros2 control list_hardware_interfaces
+```
+
+### 4. clawdrown_teleop
+
+**Purpose:** Provides keyboard-based manual robot control.
+
+**Main executable:**
+
+- `clawdrown_teleop/teleop_node.py`
+
+Run:
+
+```bash
+ros2 run clawdrown_teleop teleop_node
+```
+
+The node provides manual movement and gripper control. It should be run in a dedicated interactive terminal that supports keyboard input.
+
+### 5. clawdrown_slam
+
+**Purpose:** Performs simultaneous localization and mapping using SLAM Toolbox and simulated LiDAR data.
+
+**Important files:**
+
+- `config/slam_toolbox.yaml`
+- `launch/online_async_launch.py`
+- `maps/assessment_bay_final.yaml`
+- `maps/assessment_bay_final.pgm`
+- `rviz/clawdrown_mapping.rviz`
+- `docs/LIDAR_SLAM_TESTING_SUMMARY.md`
+
+**Main interfaces:**
+
+- `/clawdrown/scan` — LiDAR input.
+- `/map` — Generated occupancy-grid map.
+- `map`, `odom` and robot body TF frames.
+
+Launch integrated SLAM:
+
+```bash
+ros2 launch clawdrown_bringup bringup.launch.py mode:=slam
+```
+
+Save a map:
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f ~/clawdrown_map
+```
+
+### 6. clawdrown_navigation
+
+**Purpose:** Provides autonomous navigation, waypoint execution and pick-and-place functionality.
+
+**Important files:**
+
+- `config/nav2_params.yaml`
+- `launch/navigation_bringup.launch.py`
+- `scripts/cmd_vel_relay.py`
+- `scripts/waypoint_commander.py`
+- `scripts/autonomous_pick_place.py`
+- `rviz/clawdrown_nav2.rviz`
+
+The navigation package integrates Nav2 localization, planning, control, costmaps and navigation behaviours.
+
+Launch navigation:
+
+```bash
+ros2 launch clawdrown_navigation navigation_bringup.launch.py
+```
+
+The integrated bringup alternative is:
+
+```bash
+ros2 launch clawdrown_bringup bringup.launch.py mode:=navigation
+```
+
+When AMCL localization is used, set the robot's initial pose through RViz using **2D Pose Estimate** and allow localization to converge before sending goals.
+
+### 7. clawdrown_perception
+
+**Purpose:** Implements RGB-D camera-based object detection.
+
+**Important files:**
+
+- `clawdrown_perception/ball_detector.py`
+- `launch/camera_bridge.launch.py`
+- `launch/perception.launch.py`
+- `perception_testing_logs/`
+
+The detector uses colour segmentation and depth information to estimate the positions of three assessment objects.
+
+| Object | Published topic |
+|---|---|
+| Red ball | `/clawdrown/ball_position` |
+| Blue sphere | `/clawdrown/blue_sphere_position` |
+| Green cylinder | `/clawdrown/green_cylinder_position` |
+
+The detected positions use `geometry_msgs/msg/PointStamped`.
+
+Launch the camera bridge:
+
+```bash
+ros2 launch clawdrown_perception camera_bridge.launch.py
+```
+
+Launch the detector in another terminal:
+
+```bash
+ros2 launch clawdrown_perception perception.launch.py
+```
+
+View the camera feed:
+
+```bash
+ros2 run rqt_image_view rqt_image_view
+```
+
+### 8. clawdrown_bringup
+
+**Purpose:** Provides integrated launch configurations for Clawdrown.
+
+**Important files:**
+
+- `launch/bringup.launch.py`
+- `launch/mission.launch.py`
+- `rviz/urdf_view.rviz`
+- `rviz/slam_view.rviz`
+- `rviz/navigation_view.rviz`
+
+**Supported bringup modes:**
+
+| Mode | Purpose |
+|---|---|
+| `urdf` | Robot simulation and visualization |
+| `teleop` | Manual teleoperation |
+| `slam` | SLAM mapping |
+| `navigation` | Nav2 navigation |
+| `perception` | RGB-D object detection |
+| `mission` | Integrated perception and navigation setup |
+
+Examples:
+
+```bash
+# SLAM
+ros2 launch clawdrown_bringup bringup.launch.py mode:=slam
+
+# Navigation
+ros2 launch clawdrown_bringup bringup.launch.py mode:=navigation
+
+# Perception
+ros2 launch clawdrown_bringup bringup.launch.py mode:=perception
+
+# Mission systems
+ros2 launch clawdrown_bringup bringup.launch.py mode:=mission
+```
+
+The mission bringup starts the required systems but does not automatically execute the pick-and-place script. Run that executable separately.
+
+---
+
+## Robot Coordinate Frames
+
+The principal robot frame hierarchy is:
+
+```text
+map
+└── odom
+    └── base_footprint
+        └── base_link
+            ├── front_left_wheel
+            ├── front_right_wheel
+            ├── rear_left_wheel
+            ├── rear_right_wheel
+            ├── left_gripper_link
+            ├── right_gripper_link
+            ├── lidar_link
+            ├── lidar_sensor_link
+            └── clawdrown_camera_link
+                └── camera_optical_frame
+```
+
+The robot's fixed and articulated body transforms are defined in the Xacro model. The mapping or localization system provides the map-to-odometry relationship, while the odometry pipeline provides the robot's odometric transform.
+
+**Detailed documentation:**
+
+- [Clawdrown TF tree diagram](docs/tf_frames/clawdrown_tf_tree.mmd)
+- [TF frame documentation](docs/tf_frames/README.md)
+
+Generate a runtime TF report:
+
+```bash
+ros2 run tf2_tools view_frames
+```
+
+## ROS 2 Node Graphs
+
+The node architecture documents the main communication paths between:
+
+- Gazebo simulation.
+- ROS-Gazebo integration.
+- Robot state publisher.
+- Controller manager.
+- Joint state broadcaster.
+- Differential-drive controller.
+- Gripper controller.
+- SLAM Toolbox.
+- Nav2 localization and navigation.
+- RGB-D camera bridge.
+- Object detection.
+- Navigation and pick-and-place executables.
+
+**Detailed documentation:**
+
+- [Clawdrown ROS 2 node graph](docs/node_graphs/clawdrown_nodes.mmd)
+- [Node graph documentation](docs/node_graphs/README.md)
+
+The diagram represents the logical system architecture. The active nodes vary depending on the selected launch mode.
+
+## Assessment World
+
+The `assessment_bay` package provides the Gazebo environment used for PDE4430 coursework.
+
+**Location:** `src/ros2_assessment_world/`
+
+**Important files:**
+
+- `worlds/assessment_bay.sdf` — Gazebo world.
+- `launch/assessment_bay.launch.py` — Assessment environment launch.
+- `launch/spawn_objects.launch.py` — Object spawning launch.
+- `scripts/spawn_objects.py` — Object spawning implementation.
+- `docs/` — Environment diagrams and documentation.
+
+The environment contains the assessment arena, loading bay and objects used for the perception and manipulation tasks.
+
+The Clawdrown perception and pick-and-place implementation targets:
+
+- Red ball.
+- Blue sphere.
+- Green cylinder.
+
+The autonomous pick-and-place implementation is configured to transport the objects to a shared drop location.
+
+## Scripted Waypoint Navigation
+
+The navigation package provides a waypoint commander:
+
+```bash
+ros2 run clawdrown_navigation waypoint_commander.py
+```
+
+Before executing waypoint navigation:
+
+1. Start the simulation.
+2. Start the Nav2 navigation stack.
+3. Set the initial pose in RViz when required.
+4. Allow localization to converge.
+5. Execute the waypoint commander.
+
+Waypoints use map-frame coordinates and yaw in radians.
+
+| Yaw | Direction |
+|---|---|
+| 0.0 | +X |
+| 1.57 | +Y |
+| 3.14 | -X |
+| -1.57 | -Y |
+
+Modify the waypoint list in `scripts/waypoint_commander.py` to change the navigation sequence.
+
+Rebuild the package when necessary:
+
+```bash
+colcon build --symlink-install --packages-select clawdrown_navigation
+source install/setup.bash
+```
+
+## Autonomous Pick and Place
+
+The autonomous pick-and-place executable is:
+
+```bash
+ros2 run clawdrown_navigation autonomous_pick_place.py
+```
+
+The implementation coordinates the following operations:
+
+1. Navigate towards an object's configured approach pose.
+2. Open the gripper.
+3. Wait for object detection where required.
+4. Navigate to the configured pick pose.
+5. Close the gripper.
+6. Navigate to the common drop location.
+7. Open the gripper to release the object.
+
+Object-specific poses and detection requirements are configured in:
+
+`scripts/autonomous_pick_place.py`
+
+**Operational consideration:** The pick-and-place poses are environment-specific. Verify the robot's localization and object positions before running the mission in a changed environment.
+
+The mission bringup and the pick-and-place executable are separate operations.
+
+## Prerequisites and Dependencies
+
+The development environment uses:
+
+- Ubuntu 24.04 LTS.
+- ROS 2 Jazzy Jalisco.
+- Gazebo Harmonic.
+- Python 3.12 or compatible ROS Jazzy Python environment.
+- colcon.
+- rosdep.
+- xacro.
+- ros2_control and ros2_controllers.
+- Gazebo ROS integration packages.
+- SLAM Toolbox.
+- Nav2 and Nav2 Simple Commander.
+- RViz2.
+- OpenCV and cv_bridge.
+
+Install commonly required dependencies:
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+  python3-colcon-common-extensions \
+  python3-rosdep \
+  python3-vcstool \
+  ros-jazzy-ros-gz \
+  ros-jazzy-gz-ros2-control \
+  ros-jazzy-ros2-control \
+  ros-jazzy-ros2-controllers \
+  ros-jazzy-navigation2 \
+  ros-jazzy-nav2-bringup \
+  ros-jazzy-slam-toolbox \
+  ros-jazzy-rviz2 \
+  ros-jazzy-xacro \
+  ros-jazzy-cv-bridge \
+  ros-jazzy-vision-opencv \
+  ros-jazzy-rqt-image-view
+```
+
+Install package dependencies:
+
+```bash
+sudo rosdep init 2>/dev/null || true
+rosdep update
+rosdep install --from-paths . --ignore-src -r -y
+```
+
+## Useful Development and Debugging Commands
+
+**Nodes and topics:**
+
+```bash
+ros2 node list
+ros2 topic list
+ros2 topic list -t
+ros2 topic hz /clawdrown/scan
+```
+
+**Controllers:**
+
+```bash
+ros2 control list_controllers
+ros2 control list_hardware_interfaces
+```
+
+**TF:**
+
+```bash
+ros2 run tf2_tools view_frames
+ros2 run tf2_ros tf2_echo map base_footprint
+```
+
+**Navigation:**
+
+```bash
+ros2 topic echo /amcl_pose --once
+ros2 topic echo /diff_drive_controller/odom --once
+ros2 topic echo /map --once
+```
+
+**Perception:**
+
+```bash
+ros2 topic echo /clawdrown/ball_position --once
+ros2 topic echo /clawdrown/blue_sphere_position --once
+ros2 topic echo /clawdrown/green_cylinder_position --once
+```
+
+## Known Issues and Operational Limitations
+
+The following considerations apply to the current implementation:
+
+1. **Virtual-machine performance:** Gazebo rendering and simulation speed depend on host resources and graphics configuration.
+2. **Initial localization:** Nav2 requires an appropriate initial pose when using AMCL.
+3. **LiDAR and SLAM:** Mapping quality depends on valid sensor data and a consistent TF and odometry pipeline.
+4. **Camera perception:** Detection requires valid RGB, depth and camera information topics.
+5. **Pick-and-place coordinates:** Object poses are configured for the assessment environment and may require adjustment if the world changes.
+6. **Mission execution:** Integrated mission bringup starts the required systems but does not automatically execute the pick-and-place script.
+7. **Runtime verification:** Successful compilation and package configuration do not independently establish that every subsystem works correctly in simulation. Refer to the testing logs for observed results.
+
+## Development Workflow
+
+The recommended development workflow is:
+
+1. Modify the relevant ROS 2 package.
+2. Build using `colcon build --symlink-install`.
+3. Source the workspace.
+4. Launch the relevant subsystem.
+5. Verify nodes, topics, controllers and TF frames.
+6. Record test results in the relevant testing log.
+7. Update documentation and diagrams when the architecture changes.
+
+Build an individual package:
+
+```bash
+colcon build --symlink-install --packages-select <package_name>
+```
+
+Build the entire workspace:
+
+```bash
+colcon build --symlink-install
+```
+
+## Contributing
+
+Development improvements should follow the existing package structure.
+
+- Declare dependencies in `package.xml`.
+- Keep launch files in the relevant package's `launch/` directory.
+- Store controller, navigation and SLAM configurations in their respective `config/` directories.
+- Record verification procedures in the appropriate testing logs.
+- Update the node graph and TF documentation when interfaces or frames change.
+- Test changes before committing them.
+
+## Acknowledgements
+
+This project was developed as part of the PDE4430 Mobile Robotics coursework at Middlesex University Dubai.
+
+The project builds upon the ROS 2 ecosystem and uses Gazebo Harmonic, ros2_control, SLAM Toolbox, Nav2, RViz2 and OpenCV.
+
+Special acknowledgement to Dr. Sameer Kishore for coursework guidance.
+
+## License
+
+This project is intended to be distributed under the Apache License 2.0. Refer to the repository's `LICENSE` file for the applicable licence terms.
