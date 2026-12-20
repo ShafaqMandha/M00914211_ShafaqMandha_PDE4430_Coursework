@@ -73,53 +73,15 @@ Autonomous Pick and Place
 
 ---
 
-## 2. Project Media
+## 2. Project Video
 
-> **All media in this section is currently a placeholder. Images and the demonstration video will be added later.**
+## Project Demonstration
 
-### 2.1 Video Demonstration
+The following video demonstrates the Clawdrown mobile robotics system, showcasing the robot simulation, teleoperation, SLAM, autonomous navigation, RGB-D object detection, and autonomous pick-and-place workflow.
 
-<!-- Replace VIDEO_URL_TO_BE_ADDED with the final demonstration URL. -->
+[![Clawdrown — Mobile Robotics Demonstration](https://img.youtube.com/vi/y1qEOa8uxpU/maxresdefault.jpg)](https://youtu.be/y1qEOa8uxpU)
 
-[Watch the Clawdrown Demonstration](VIDEO_URL_TO_BE_ADDED)
-
-<!-- Optional video thumbnail: docs/images/clawdrown_video_thumbnail.png -->
-
-### 2.2 Robot Model and Simulation
-
-<!-- Add images when available:
-![Clawdrown Robot Model](docs/images/clawdrown_robot_model.png)
-![Clawdrown Gazebo Simulation](docs/images/clawdrown_gazebo_overview.png)
--->
-
-### 2.3 Mapping and Navigation
-
-<!-- Add images when available:
-![SLAM Map](docs/images/clawdrown_slam_map.png)
-![Nav2 Costmaps](docs/images/clawdrown_nav2_costmaps.png)
--->
-
-### 2.4 Perception and Manipulation
-
-<!-- Add images when available:
-![Camera Object Detection](docs/images/clawdrown_camera_detection.png)
-![Autonomous Pick and Place](docs/images/clawdrown_pick_place.png)
--->
-
-### 2.5 ROS 2 Architecture
-
-<!-- Add images when available:
-![ROS 2 Node Graph](docs/images/clawdrown_node_graph.png)
-![TF2 Frame Tree](docs/images/clawdrown_tf_tree.png)
--->
-
-### 2.6 Assessment Environment
-
-<!-- Add image when available:
-![Assessment Environment](docs/images/assessment_bay_world.png)
--->
-
----
+[Watch the full Clawdrown demonstration on YouTube](https://youtu.be/y1qEOa8uxpU).
 
 ## 3. Robot Design and Configuration
 
