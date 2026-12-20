@@ -3,7 +3,7 @@
 <package format="3">
   <name>clawdrown_description</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Clawdrown robot description, Xacro model, meshes and sensor frames</description>
   <maintainer email="shafaqmandha@gmail.com">shafaq</maintainer>
   <license>TODO: License declaration</license>
 

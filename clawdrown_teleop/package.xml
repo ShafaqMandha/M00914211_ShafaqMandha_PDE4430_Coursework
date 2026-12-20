@@ -3,7 +3,7 @@
 <package format="3">
   <name>clawdrown_teleop</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Keyboard teleoperation for the Clawdrown mobile robot</description>
   <maintainer email="shafaqmandha@gmail.com">shafaq</maintainer>
   <license>TODO: License declaration</license>
 

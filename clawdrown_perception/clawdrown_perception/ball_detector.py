@@ -23,6 +23,8 @@ class BallDetector(Node):
         self.depth_image = None
         self.camera_info = None
 
+        self.last_detection_log = {}
+
         self.rgb_sub = self.create_subscription(
             Image,
             '/clawdrown/camera/image',
@@ -47,18 +49,15 @@ class BallDetector(Node):
         self.object_publishers = {
             'red_ball': self.create_publisher(
                 PointStamped,
-                '/clawdrown/ball_position',
-                10
+                '/clawdrown/ball_position', 10
             ),
             'blue_sphere': self.create_publisher(
                 PointStamped,
-                '/clawdrown/blue_sphere_position',
-                10
+                '/clawdrown/blue_sphere_position', 10
             ),
             'green_cylinder': self.create_publisher(
                 PointStamped,
-                '/clawdrown/green_cylinder_position',
-                10
+                '/clawdrown/green_cylinder_position', 10
             )
         }
 
@@ -75,7 +74,9 @@ class BallDetector(Node):
             ]
         }
 
-        self.get_logger().info('Clawdrown Ball Detector started.')
+        self.get_logger().info(
+            'Clawdrown RGB-D Object Detector started.'
+        )
 
     def rgb_callback(self, msg):
         try:
@@ -84,15 +85,20 @@ class BallDetector(Node):
             )
             self.detect_objects()
         except Exception as error:
-            self.get_logger().error(f'RGB conversion error: {error}')
+            self.get_logger().error(
+                f'RGB processing error: {error}'
+            )
 
     def depth_callback(self, msg):
         try:
             self.depth_image = self.bridge.imgmsg_to_cv2(
                 msg, desired_encoding='passthrough'
             )
+            self.detect_objects()
         except Exception as error:
-            self.get_logger().error(f'Depth conversion error: {error}')
+            self.get_logger().error(
+                f'Depth processing error: {error}'
+            )
 
     def info_callback(self, msg):
         self.camera_info = msg
@@ -104,9 +110,22 @@ class BallDetector(Node):
                 self.camera_info is None):
             return
 
-        hsv = cv2.cvtColor(self.rgb_image, cv2.COLOR_BGR2HSV)
+        rgb = self.rgb_image
+        depth = self.depth_image
 
+        if depth.ndim != 2 or depth.shape != rgb.shape[:2]:
+            return
+
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_BGR2HSV)
         kernel = np.ones((5, 5), np.uint8)
+
+        fx = self.camera_info.k[0]
+        fy = self.camera_info.k[4]
+        cx = self.camera_info.k[2]
+        cy = self.camera_info.k[5]
+
+        if fx == 0 or fy == 0:
+            return
 
         for object_name, ranges in self.colours.items():
 
@@ -134,8 +153,8 @@ class BallDetector(Node):
             )
 
             valid_contours = [
-                contour for contour in contours
-                if cv2.contourArea(contour) >= 35
+                c for c in contours
+                if cv2.contourArea(c) >= 35
             ]
 
             if not valid_contours:
@@ -154,41 +173,35 @@ class BallDetector(Node):
             u = int(moments['m10'] / moments['m00'])
             v = int(moments['m01'] / moments['m00'])
 
-            depth = self.depth_image
+            # Extract depth pixels belonging to the detected object.
+            x, y, w, h = cv2.boundingRect(contour)
 
-            if v >= depth.shape[0] or u >= depth.shape[1]:
-                continue
+            roi_depth = depth[y:y+h, x:x+w]
+            roi_mask = np.zeros((h, w), dtype=np.uint8)
 
-            y1 = max(0, v - 3)
-            y2 = min(depth.shape[0], v + 4)
-            x1 = max(0, u - 3)
-            x2 = min(depth.shape[1], u + 4)
+            local_contour = contour.copy()
+            local_contour[:, :, 0] -= x
+            local_contour[:, :, 1] -= y
 
-            depth_values = depth[y1:y2, x1:x2].astype(
-                np.float32
+            cv2.drawContours(
+                roi_mask, [local_contour], -1, 255, -1
             )
 
-            if depth.dtype == np.uint16:
-                depth_values /= 1000.0
+            values = roi_depth[roi_mask > 0].astype(np.float32)
 
-            valid_depths = depth_values[
-                np.isfinite(depth_values) &
-                (depth_values >= 0.10) &
-                (depth_values <= 5.0)
+            if depth.dtype == np.uint16:
+                values /= 1000.0
+
+            valid = values[
+                np.isfinite(values) &
+                (values >= 0.10) &
+                (values <= 5.0)
             ]
 
-            if valid_depths.size == 0:
+            if valid.size == 0:
                 continue
 
-            z = float(np.median(valid_depths))
-
-            fx = self.camera_info.k[0]
-            fy = self.camera_info.k[4]
-            cx = self.camera_info.k[2]
-            cy = self.camera_info.k[5]
-
-            if fx == 0 or fy == 0:
-                continue
+            z = float(np.median(valid))
 
             X = (u - cx) * z / fx
             Y = (v - cy) * z / fy
@@ -205,7 +218,8 @@ class BallDetector(Node):
 
             self.get_logger().info(
                 f'{object_name}: '
-                f'x={X:.3f}, y={Y:.3f}, z={z:.3f} m'
+                f'x={X:.3f}, y={Y:.3f}, z={z:.3f} m '
+                f'| valid depth pixels={valid.size}'
             )
 
 

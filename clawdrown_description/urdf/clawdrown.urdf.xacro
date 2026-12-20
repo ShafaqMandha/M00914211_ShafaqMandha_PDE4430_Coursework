@@ -259,7 +259,7 @@
 <joint name="lidar_sensor_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_sensor_link"/>
-    <origin xyz="-0.045 0 0.56" rpy="0 0 0"/>
+    <origin xyz="-0.045 0 0.35" rpy="0 0 0"/>
 </joint>
 
     <!-- RIGHT GRIPPER -->
@@ -291,9 +291,9 @@
     <joint name="right_gripper_joint" type="revolute">
         <parent link="base_link"/>
         <child link="right_gripper_link"/>
-        <origin xyz="0.2016 -0.0517 0.414" rpy="-1.5708 0 3.21222"/>
+        <origin xyz="0.2016 -0.0517 0.32" rpy="-1.5708 0 3.21222"/>
         <axis xyz="0 1 0"/>
-        <limit lower="-0.78" upper="0.61" effort="20" velocity="1"/>
+        <limit lower="-1.20" upper="1.20" effort="20" velocity="1"/>
         <dynamics damping="0.01"/>
     </joint>				
 
@@ -326,13 +326,44 @@
     <joint name="left_gripper_joint" type="revolute">
         <parent link="base_link"/>
         <child link="left_gripper_link"/>
-        <origin xyz="0.2024 0.0283 0.414" rpy="-1.5708 0 3.05996"/>
+        <origin xyz="0.2024 0.0283 0.32" rpy="-1.5708 0 3.05996"/>
         <axis xyz="0 1 0"/>
-        <limit lower="-0.78" upper="0.61" effort="20" velocity="1"/>
+        <limit lower="-1.20" upper="1.20" effort="20" velocity="1"/>
         <dynamics damping="0.01"/>
         <mimic joint="right_gripper_joint" multiplier="-1" offset="0"/>
     </joint>
 
+
+  <!-- RGB-D CAMERA -->
+  <link name="clawdrown_camera_link">
+    <visual>
+      <geometry><box size="0.06 0.08 0.05"/></geometry>
+      <material name="camera_black">
+        <color rgba="0.08 0.08 0.08 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry><box size="0.06 0.08 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00005" ixy="0" ixz="0"
+               iyy="0.00005" iyz="0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="clawdrown_camera_link"/>
+    <origin xyz="0.20 0 0.40" rpy="0 -0.174533 0"/>
+  </joint>
+
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="clawdrown_camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963"/>
+  </joint>
 
     <!-- ROS 2 CONTROL HARDWARE INTERFACES -->
     <ros2_control name="ClawdrownSystem" type="system">

@@ -1,0 +1,77 @@
+flowchart TB
+    subgraph SIM["Gazebo Harmonic simulation"]
+        GZ["Gazebo Sim"]
+        WORLD["Assessment Bay world"]
+        ROBOT["Clawdrown model"]
+        GZ --- WORLD
+        GZ --- ROBOT
+    end
+
+    subgraph BRIDGE["ROS-Gazebo integration"]
+        BRIDGE_NODE["ros_gz_bridge"]
+        CAMERA_BRIDGE["Camera bridge"]
+    end
+
+    subgraph CONTROL["Robot description and control"]
+        RSP["robot_state_publisher"]
+        CM["controller_manager"]
+        JSB["joint_state_broadcaster"]
+        DDC["diff_drive_controller"]
+        GC["gripper_controller"]
+        TELEOP["teleop_node"]
+    end
+
+    subgraph SENSING["Sensors and perception"]
+        LIDAR["Gazebo LiDAR sensor"]
+        RGBD["Gazebo RGB-D camera"]
+        DETECTOR["ball_detector"]
+    end
+
+    subgraph MAPPING["Mapping"]
+        SLAM["slam_toolbox"]
+    end
+
+    subgraph NAV["Navigation"]
+        MAP_SERVER["map_server"]
+        AMCL["AMCL"]
+        PLANNER["Nav2 planner / controller / BT navigator"]
+        WAYPOINT["waypoint_commander"]
+        RELAY["cmd_vel_relay"]
+        PICKPLACE["autonomous_pick_place"]
+    end
+
+    GZ -->|"simulated sensor data"| BRIDGE_NODE
+    ROBOT -->|"robot description"| RSP
+    ROBOT -->|"simulated hardware"| CM
+
+    CM --> JSB
+    CM --> DDC
+    CM --> GC
+
+    JSB -->|"/joint_states"| RSP
+    RSP -->|"TF: robot links"| TF["/tf and /tf_static"]
+
+    LIDAR -->|"Gazebo scan"| BRIDGE_NODE
+    BRIDGE_NODE -->|"/clawdrown/scan"| SLAM
+    SLAM -->|"/map and map→odom"| MAP_SERVER
+
+    MAP_SERVER -->|"/map"| AMCL
+    AMCL -->|"map→odom"| TF
+    DDC -->|"/diff_drive_controller/odom"| TF
+
+    RGBD --> CAMERA_BRIDGE
+    CAMERA_BRIDGE -->|"/clawdrown/camera/image"| DETECTOR
+    CAMERA_BRIDGE -->|"/clawdrown/camera/depth_image"| DETECTOR
+    CAMERA_BRIDGE -->|"/clawdrown/camera/camera_info"| DETECTOR
+
+    DETECTOR -->|"/clawdrown/ball_position"| PICKPLACE
+    DETECTOR -->|"/clawdrown/blue_sphere_position"| PICKPLACE
+    DETECTOR -->|"/clawdrown/green_cylinder_position"| PICKPLACE
+
+    TELEOP -->|velocity commands| DDC
+    TELEOP -->|gripper commands| GC
+
+    PLANNER -->|"navigation velocity"| RELAY
+    WAYPOINT -->|"navigation goals"| PLANNER
+    PICKPLACE -->|"navigation goals"| PLANNER
+    PICKPLACE -->|"gripper commands"| GC

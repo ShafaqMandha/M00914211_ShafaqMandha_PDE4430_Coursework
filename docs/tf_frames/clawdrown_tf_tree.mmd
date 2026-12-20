@@ -1,0 +1,23 @@
+flowchart TB
+    MAP["map"]
+    ODOM["odom"]
+    FOOT["base_footprint"]
+    BASE["base_link"]
+
+    MAP -->|"localization / SLAM"| ODOM
+    ODOM -->|"odometry"| FOOT
+    FOOT -->|"base_footprint_joint (fixed)"| BASE
+
+    BASE -->|"front_left_wheel_joint"| FL["front_left_wheel"]
+    BASE -->|"front_right_wheel_joint"| FR["front_right_wheel"]
+    BASE -->|"rear_left_wheel_joint"| RL["rear_left_wheel"]
+    BASE -->|"rear_right_wheel_joint"| RR["rear_right_wheel"]
+
+    BASE -->|"lidar_joint (fixed)"| LIDAR["lidar_link"]
+    BASE -->|"lidar_sensor_joint (fixed)"| SENSOR["lidar_sensor_link"]
+
+    BASE -->|"right_gripper_joint"| RIGHT["right_gripper_link"]
+    BASE -->|"left_gripper_joint (mimic)"| LEFT["left_gripper_link"]
+
+    BASE -->|"camera_mount_joint (fixed)"| CAMERA["clawdrown_camera_link"]
+    CAMERA -->|"camera_optical_joint (fixed)"| OPTICAL["camera_optical_frame"]

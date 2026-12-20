@@ -17,4 +17,11 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+
+install(
+  PROGRAMS
+    scripts/autonomous_pick_place.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

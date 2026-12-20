@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<package format="3">
+  <name>clawdrown_bringup</name>
+  <version>1.0.0</version>
+  <description>Unified simulation, teleoperation, perception, SLAM and autonomous navigation bringup for Clawdrown.</description>
+  <maintainer email="shafaqmandha@gmail.com">Shafaq Mandha</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>clawdrown_description</exec_depend>
+  <exec_depend>clawdrown_gazebo</exec_depend>
+  <exec_depend>clawdrown_control</exec_depend>
+  <exec_depend>clawdrown_teleop</exec_depend>
+  <exec_depend>clawdrown_slam</exec_depend>
+  <exec_depend>clawdrown_navigation</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>assessment_bay</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+  <exec_depend>clawdrown_perception</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rqt_image_view</exec_depend>
+</package>
